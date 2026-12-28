@@ -1,48 +1,54 @@
+STAGE_TIME = {
+    "Easy": 500, 
+    "Medium": 240, 
+    "Hard": 180
+}
+PRIME_RANGES = {
+    "EASY": (10, 30),
+    "MEDIUM": (20, 60),
+    "HARD": (40, 100)
+}
 
 class GameState:
-    def __init__(self, root, difficulty="EASY", time_limit=300):
+    def __init__(self, root, name, difficulty):
         self.root = root
 
+        self.name = name
         self.difficulty = difficulty
         self.score = 100
-        self.time_left = time_limit
 
+        self.time_left = STAGE_TIME.get(difficulty, 300)
         self.time_expired = False
         self.timer_running = False
-        self.timer_job = None
+        
+        self._timer_job = None
+        self._listeners = []
 
-        # Components that want to receive state updates
-        self.listeners = []
+    def connect(self, callback):
+        if callback not in self._listeners:
+            self._listeners.append(callback)
 
-    # Register a component to receive updates
-    def subscribe(self, callback):
-        if callback not in self.listeners:
-            self.listeners.append(callback)
+    def disconnect(self, callback):
+        if callback in self._listeners:
+            self._listeners.remove(callback)
 
-    def unsubscribe(self, callback):
-        if callback in self.listeners:
-            self.listeners.remove(callback)
-
-    # Notify all registered components
-    def notify(self):
-        for callback in self.listeners[:]:
+    def _notify(self):
+        for callback in self._listeners[:]:
             callback()
 
-    # Score management
     def add_score(self, points):
         self.score = max(0, self.score + points)
-        self.notify()
+        self._notify()
 
-    # Timer management
     def start_timer(self):
         if self.timer_running or self.time_expired:
             return
 
         self.timer_running = True
-        self.timer_job = self.root.after(1000, self.update_timer)
+        self._timer_job = self.root.after(1000, self.update_timer)
 
     def update_timer(self):
-        self.timer_job = None
+        self._timer_job = None
 
         if not self.timer_running:
             return
@@ -54,15 +60,15 @@ class GameState:
             self.time_expired = True
             self.timer_running = False
 
-        self.notify()
+        self._notify()
 
         if self.timer_running:
-            self.timer_job = self.root.after(1000, self.update_timer)
+            self._timer_job = self.root.after(1000, self.update_timer)
 
     def stop_timer(self):
         self.timer_running = False
 
-        if self.timer_job is not None:
-            self.root.after_cancel(self.timer_job)
-            self.timer_job = None
+        if self._timer_job is not None:
+            self.root.after_cancel(self._timer_job)
+            self._timer_job = None
 

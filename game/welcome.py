@@ -3,7 +3,7 @@ from pydoc import text
 from textwrap import fill
 
 import customtkinter as ctk
-from components import theme
+import theme
 
 LEVELS = {
     "Easy": "Small primes\nOne-block message\n3 hints",
@@ -45,7 +45,7 @@ class WelcomePage(ctk.CTkFrame):
 
         ctk.CTkLabel(
             header,
-            text="SPY TERMINAL // WELCOME",
+            text="SPY TERMINAL // PAGE_0",
             font=theme.font(14, True),
             text_color=theme.ACCENT,
         ).pack(side="left", padx=18, pady=14)
@@ -150,7 +150,6 @@ class WelcomePage(ctk.CTkFrame):
             "\u2022 Complete the missions before the timer ends.",
             "\u2022 Generate RSA Keys and exchange the DES Key.",
             "\u2022 Encrypt messages using DES and verify integrity using MD5.",
-
         ]
         ctk.CTkLabel(
             instructions,

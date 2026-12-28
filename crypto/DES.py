@@ -308,8 +308,8 @@ for i in range(0, 16):
 	rkb.append(round_key)
 	rk.append(bin2hex(round_key))
 
-print("Encryption")
-cipher_text = bin2hex(encrypt(pt, rkb, rk))
-print("Cipher Text : ", cipher_text)
+# print("Encryption")
+# cipher_text = bin2hex(encrypt(pt, rkb, rk))
+# print("Cipher Text : ", cipher_text)
 
 # This code is contributed by Aditya Jain
